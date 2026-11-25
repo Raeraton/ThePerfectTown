@@ -18,6 +18,7 @@ class Buildings{
 
     GLuint vao, vbo, shader_program;
     size_t vertex_count;
+    glm::vec3 color;
 
 public:
 

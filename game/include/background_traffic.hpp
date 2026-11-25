@@ -6,7 +6,6 @@
 #include <string>
 #include <vector>
 #include <n_npc.hpp>
-#include <rotating_buffer.hpp>
 #include <map>
 #include <location.hpp>
 

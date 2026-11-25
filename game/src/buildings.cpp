@@ -6,11 +6,14 @@
 
 using namespace game::render::objects;
 
-
-
 Buildings::Buildings(game::map::Map& map, const char* vs, const char* fs){
 
-    std::vector<glm::vec2> vertecies;
+    struct Vertex{
+        glm::vec2 pos;
+        glm::vec3 color;
+    };
+
+    std::vector<Vertex> vertecies;
 
     for( game::map::Building_idx building_idx=0;  building_idx<map.building_count();  building_idx++ ){
         auto& b = map.building(building_idx);
@@ -21,7 +24,12 @@ Buildings::Buildings(game::map::Map& map, const char* vs, const char* fs){
             return glm::vec2{ p.x, p.y };
         } );
 
-        std::vector<glm::vec2> triangles = triangulation::triangulate( points );
+        std::vector<Vertex> triangles;
+        points = triangulation::triangulate( points );
+        std::transform( points.begin(), points.end(), std::back_inserter(triangles),
+                [&](const glm::vec2 point){
+            return Vertex{ point, map::get_color(b.type) };
+        } );
 
         vertecies.insert( vertecies.end(), triangles.begin(), triangles.end() );
     }
@@ -38,13 +46,15 @@ Buildings::Buildings(game::map::Map& map, const char* vs, const char* fs){
 
     glBufferData(
         GL_ARRAY_BUFFER,
-        vertecies.size() * sizeof(glm::vec2),
+        vertecies.size() * sizeof(Vertex),
         vertecies.data(),
         GL_STATIC_DRAW
     );
 
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), (void*)0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, pos));
     glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
+    glEnableVertexAttribArray(1);
 
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);

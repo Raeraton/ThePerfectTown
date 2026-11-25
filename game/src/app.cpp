@@ -33,16 +33,19 @@ struct {
 class GameApp: public App{
 
 
-    int window_width = 640;
-    int window_height = 640;
+    int window_width = 1280;
+    int window_height = 720;
 
     GLFWwindow* window = nullptr;
 
     game::render::objects::Roads* roads;
+    game::render::objects::Roads* walk_roads;
     game::render::objects::Buildings* buildings;
 
     glm::vec2 middle{3500, 1500};
     float scale = 0.00360729;
+
+    std::vector<glm::vec2> pointsssssssssssss;
 
 
 public:
@@ -104,15 +107,19 @@ public:
 
     void load_content() override {
       
-        game::traffic::backgound::Graph g = game::traffic::backgound::Graph::read_from_text_file("walk.txt");
-        roads = new game::render::objects::Roads(g, "shaders/basic.vert","shaders/basic.frag");
+        game::traffic::backgound::Graph lg = game::traffic::backgound::Graph::read_from_text_file("lanes.txt");
+        roads = new game::render::objects::Roads(lg, "shaders/line.vert","shaders/line.frag");
     
+        game::traffic::backgound::Graph wg = game::traffic::backgound::Graph::read_from_text_file("walk.txt");
+        walk_roads = new game::render::objects::Roads(wg, "shaders/line.vert","shaders/line.frag");
+
         game::map::Map map;
         map.load_buildings("buildings.txt");
         buildings = new game::render::objects::Buildings{ map, "shaders/basic.vert","shaders/basic.frag" };
 
     }
 
+    int i=0;
     void update( double deltatime )override {
     
         float speed = deltatime * 0.7 / scale;
@@ -131,9 +138,13 @@ public:
         glClearColor(0.1f, 0.1f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        
+        roads->set_lines(pointsssssssssssss);
+        walk_roads->set_lines(pointsssssssssssss);
 
-        // TODO
         roads->draw( middle, scale );
+
+        walk_roads->draw(middle, scale);
 
         buildings->draw( middle, scale );
 

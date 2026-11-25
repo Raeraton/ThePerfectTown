@@ -340,10 +340,7 @@ void interact_with_connections(Peoples& peoples, People_idx people, Group_event&
         interact(peoples, people, con, events, now, location_list);
 }
 
-
         
-
-
 
 World::World(size_t people_count, const std::vector<Location>& locations){
 

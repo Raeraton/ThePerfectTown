@@ -11,6 +11,8 @@
 #include <fixedpoint_num.hpp>
 #include <location.hpp>
 
+#include <map.hpp>
+
 namespace game::npc{
 
 
