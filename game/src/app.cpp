@@ -46,7 +46,10 @@ class GameApp: public App{
     float scale = 0.00360729;
 
     std::vector<glm::vec2> pointsssssssssssss;
-
+    game::npc::World* world;
+    game::traffic::backgound::Time_table time_table;
+    game::map::Map map;
+    game::traffic::backgound::Graph drive_graph;
 
 public:
 
@@ -107,21 +110,23 @@ public:
 
     void load_content() override {
       
-        game::traffic::backgound::Graph lg = game::traffic::backgound::Graph::read_from_text_file("lanes.txt");
-        roads = new game::render::objects::Roads(lg, "shaders/line.vert","shaders/line.frag");
+        drive_graph = game::traffic::backgound::Graph::read_from_text_file("lanes.txt");
+        roads = new game::render::objects::Roads(drive_graph, "shaders/line.vert","shaders/line.frag");
     
         game::traffic::backgound::Graph wg = game::traffic::backgound::Graph::read_from_text_file("walk.txt");
         walk_roads = new game::render::objects::Roads(wg, "shaders/line.vert","shaders/line.frag");
 
-        game::map::Map map;
         map.load_buildings("buildings.txt");
         buildings = new game::render::objects::Buildings{ map, "shaders/basic.vert","shaders/basic.frag" };
 
+        world = new game::npc::World{map};
+
+        for(int i=0;  i<30;  i++) world->update(game::npc::Time_range{1, i%24}, false, map);
+
     }
 
-    int i=0;
     void update( double deltatime )override {
-    
+
         float speed = deltatime * 0.7 / scale;
         if( Inputs.move_north ) middle.y+=speed;
         if( Inputs.move_south ) middle.y-=speed;
@@ -129,6 +134,55 @@ public:
         if( Inputs.move_east  ) middle.x+=speed;
         if( Inputs.zoom_in    ) scale *= 1-deltatime;
         if( Inputs.zoom_out   ) scale /= 1-deltatime;
+
+
+        static double hour_part = 0;
+        static int hour = 30;
+        hour_part += pointsssssssssssss.size()==0? deltatime : deltatime / 720;
+
+
+        game::npc::Time_range time{1, hour};
+
+        if( hour_part >= 1 ){
+            hour_part = 0;
+            hour = (hour+1);
+            time = game::npc::Time_range{1, hour};
+            world->update(time, false, map);
+        }
+
+        if( hour >= 24 ){
+            hour = 0;
+            time_table = game::traffic::backgound::Time_table::from_world( game::npc::HETFO_FLAG, *world, drive_graph );
+        }
+
+        pointsssssssssssss = {};
+        double tn = hour + hour_part;
+        time_table.do_all(
+            [&](game::traffic::backgound::Edge_idx idx, const std::vector<game::traffic::backgound::Time_table::Time_range> & tr){
+
+                auto end = drive_graph.node( drive_graph.edge(idx).to ).position;
+
+                for( const auto& t : tr ){
+                    if( t.start <= tn && tn <= t.end ){
+                        auto from = drive_graph.get_edge_from_node(idx).position;
+
+
+                        // lerping
+                        glm::vec2 fromv{from.x, from.y}, tov{end.x, end.y};
+                        float lambda = (tn-t.start)/(t.end-t.start);
+
+                        pointsssssssssssss.push_back( fromv*(1-lambda) + tov*(lambda) );
+
+                    }
+                }
+
+            }
+        );
+
+        std::cout << tn << "\r                                          \r" <<
+                    tn << " " << pointsssssssssssss.size() << std::flush;
+        
+
 
     }
 

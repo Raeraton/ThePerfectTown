@@ -121,8 +121,14 @@ std::istream& operator>>(std::istream& in, Building& b) {
         location::Position pos;
         in >> pos.x;
         in >> pos.y;
+        loc.position.x += pos.x;
+        loc.position.y += pos.y;
         loc.corners.push_back(pos);
-    }      
+    } 
+
+    loc.position.x /= loc.corners.size();
+    loc.position.y /= loc.corners.size();
+
     b.location = loc;
     return in;
 }

@@ -128,6 +128,8 @@ std::istream& operator>>(std::istream& in, Building& b);
 
 
 typedef uint32_t Building_idx;
+
+
 class Map{
 
     std::vector<Building> m_buildings;
@@ -137,6 +139,12 @@ public:
     void load_buildings( const char* path ); 
     Building_idx building_count() const { return (Building_idx)m_buildings.size(); }
     Building& building(Building_idx i) {
+        if ( i >= m_buildings.size() )
+            throw std::string{"building index out of range"};
+        return m_buildings[i];
+    }
+
+    const Building& building(Building_idx i)const {
         if ( i >= m_buildings.size() )
             throw std::string{"building index out of range"};
         return m_buildings[i];

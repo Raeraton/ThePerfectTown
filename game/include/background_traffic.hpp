@@ -136,6 +136,15 @@ public:
 
     bool path_is_valid( const std::vector<Node_idx>& ) const noexcept;
 
+    Node& get_edge_from_node(Edge_idx e) {
+        for( auto& node : m_nodes ){
+            for( Edge_idx edge : node.edges){
+                if(e == edge) return node;
+            }
+        }
+        throw std::string{"game::traffic::background::Graph get_edge_from_node"};
+    }
+
 };
 
 
@@ -152,6 +161,8 @@ private:
     std::map<Edge_idx, std::vector<Time_range>> m_table;
 
 public:
+
+    static Time_table from_world( uint8_t day, game::npc::World& world, Graph& graph );
 
     void add_trip( npc::People_idx people, double stime, const std::vector<Node_idx>& path, Graph& graph);
     

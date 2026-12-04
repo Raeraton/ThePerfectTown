@@ -19,6 +19,10 @@ struct Position{
     }
 };
 
+inline bool operator<( const Position& p1, const Position& p2 ){
+    return 10000000*p1.x+p1.y < 10000000*p2.x+p2.y;
+}
+
 
 struct Location{
     Position    position;

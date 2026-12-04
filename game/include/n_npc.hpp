@@ -855,9 +855,16 @@ class World{
 
 public:
 
-    World(size_t people_count, const std::vector<Location>& locations);
+    World(const game::map::Map& map);
 
-    void update(Time_range time, bool rent_pay_time, const std::vector<Location>& locations);
+    Peoples& get_peoples(){return peoples;}
+    Workplaces& get_workplaces(){return workplaces;}
+    Jobs& get_jobs(){return jobs;}
+    Apartmans& get_apartmans(){return apartmans;}
+    Residenceses& get_residences(){return residences;}
+    Group_event& get_events(){return events;}
+
+    void update(Time_range time, bool rent_pay_time, const game::map::Map& map);
 
     void print();
 

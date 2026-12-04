@@ -188,7 +188,7 @@ namespace game::traffic::backgound{
                 throw std::string{"game::traffic::background::Time_table::add_trip edge not found in path"};
             const auto& edge = graph.edge(edgei);
             
-            double dur = edge.lenght * 3.6 / edge.speed_limit;
+            double dur = edge.lenght / 1000 / edge.speed_limit;
 
             auto it = m_table.find(edgei);
             if(it == m_table.end() ){
@@ -231,6 +231,131 @@ namespace game::traffic::backgound{
         for( const auto& pair : m_table ){
             func( pair.first, pair.second );
         }
+    }
+
+
+
+    Time_table Time_table::from_world( uint8_t day, game::npc::World& world, Graph& graph ){
+        
+        // create location node map
+        std::map<Position, backgound::Node_idx> location_to_node;
+
+
+        for( npc::Residence_idx i=0;  i<world.get_apartmans().count();  i++ ){
+            game::npc::Location loc = world.get_apartmans().location(i);
+
+            game::traffic::backgound::Node_idx minidx = 0;
+            for( backgound::Node_idx node=1;  node<graph.node_count();  node++ ){
+                if( Position::dist( loc.position, graph.node(node).position ) < Position::dist( loc.position, graph.node(minidx).position ) ){
+                    minidx = node;
+                }
+            }
+
+            location_to_node[loc.position] = minidx;
+
+        }
+
+        for( npc::Workspace_idx i=0;  i<world.get_workplaces().count();  i++ ){
+            game::npc::Location loc = world.get_workplaces().location(i);
+
+            game::traffic::backgound::Node_idx minidx = 0;
+            for( backgound::Node_idx node=1;  node<graph.node_count();  node++ ){
+                if( Position::dist( loc.position, graph.node(node).position ) < Position::dist( loc.position, graph.node(minidx).position ) ){
+                    minidx = node;
+                }
+            }
+
+            location_to_node[loc.position] = minidx;
+
+        }
+
+        auto& events = world.get_events();
+        for( npc::Event_idx event=0;  event<events.count();  event++ ){
+            
+            game::npc::Location loc = events.location(event);
+
+            game::traffic::backgound::Node_idx minidx = 0;
+            for( backgound::Node_idx node=1;  node<graph.node_count();  node++ ){
+                if( Position::dist( loc.position, graph.node(node).position ) < Position::dist( loc.position, graph.node(minidx).position ) ){
+                    minidx = node;
+                }
+            }
+
+            location_to_node[loc.position] = minidx;
+        
+        }
+
+
+        // building timetable
+        Time_table time_table;
+
+        std::map<Position, std::map<Node_idx, Node_idx>> prev_table_table;
+
+        auto& peoples = world.get_peoples();
+        auto& residences = world.get_residences();
+        auto& apartmans = world.get_apartmans();
+        for( npc::Event_idx event=0;  event<events.count();  event++ ){
+            auto time = events.time(event);
+
+            if( day & time.day() == 0 ) continue;
+
+            double start_time = time.hour();
+            auto dest = location_to_node.at( events.location(event).position );
+
+            for( npc::People_idx people : events.participant(event) ){
+                
+                auto from_pos = apartmans.location( residences.apartman( peoples.home(people) ) ).position;
+                auto from = location_to_node.at( from_pos );
+                auto it = prev_table_table.find(from_pos);
+
+                std::vector<Node_idx> path;
+
+                if( prev_table_table.end() == it){
+                    auto prev_table = graph.create_full_prev_table(from);
+                    prev_table_table[from_pos] = prev_table;
+                    path = graph.get_shortest_path_from_prev_table(prev_table, from, dest);
+                }else{
+                    path = graph.get_shortest_path_from_prev_table(it->second, from, dest);
+                }
+
+
+                time_table.add_trip( people, start_time, path, graph);
+
+            }
+        
+        }
+
+        auto& jobs = world.get_jobs();
+        auto& workplaces = world.get_workplaces();
+        for( npc::People_idx people=0;  people<peoples.count();  people++ ){
+            auto job = peoples.job(people);
+
+            if( jobs.work_days(job) & day == 0 ) continue;
+            double start_time = jobs.get_work_start(job);
+            
+            auto from_pos = apartmans.location( residences.apartman( peoples.home(people) ) ).position;
+            auto from = location_to_node.at( from_pos );
+            auto to = location_to_node.at( workplaces.location( jobs.workplace(job) ).position );
+
+
+            auto it = prev_table_table.find(from_pos);
+
+            std::vector<Node_idx> path;
+
+            if( prev_table_table.end() == it){
+                auto prev_table = graph.create_full_prev_table(from);
+                prev_table_table[from_pos] = prev_table;
+                path = graph.get_shortest_path_from_prev_table(prev_table, from, to);
+            }else{
+                path = graph.get_shortest_path_from_prev_table(it->second, from, to);
+            }
+
+            time_table.add_trip( people, start_time, path, graph);
+        }
+
+        return time_table;
+
+
     }
 
 

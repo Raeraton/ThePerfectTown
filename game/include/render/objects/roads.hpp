@@ -32,7 +32,7 @@ public:
         GLint size_loc = get_uniform_location(shader_program, "points_len");
 
         int size = ps.size();
-        size = (100<size) ? 100 : size;
+        size = (1000<size) ? 1000 : size;
 
         glUniform1i(size_loc, ps.size());
         glUniform2fv( loc, size, (float*)ps.data() );

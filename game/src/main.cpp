@@ -30,7 +30,7 @@ int main()
 
                 if( std::chrono::duration<double>( temp_time - sec_time_point ).count() >= 1 ){
                     sec_time_point = temp_time;
-                    std::cout << "fps: " << frame_count << "\n";
+                    std::cout << "\nfps: " << frame_count << "\n";
                     frame_count = 0;
                 }
 

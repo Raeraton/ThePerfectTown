@@ -202,7 +202,7 @@ void create_new_event(Peoples& peoples, Group_event& events, const Location& loc
         }
     );
 
-    Time_range time = Weekly_schedule::find_first(schedules, now.raw_hour(), 2);
+    Time_range time = Weekly_schedule::find_first(schedules, now.raw_hour() + 24, 2);
 
     if( time.duration() == 0) return;
 
@@ -342,7 +342,16 @@ void interact_with_connections(Peoples& peoples, People_idx people, Group_event&
 
         
 
-World::World(size_t people_count, const std::vector<Location>& locations){
+World::World(const game::map::Map& map){
+
+    std::vector<Location> locations;
+    for( game::map::Building_idx i=0; i<map.building_count();  i++ ){
+        locations.push_back(
+            map.building(i).location
+        );
+    }
+
+    int people_count = 20000;
 
     Namedb namedb{"first_names.txt", "last_names.txt"};
     
@@ -413,7 +422,14 @@ World::World(size_t people_count, const std::vector<Location>& locations){
 
 
 
-void World::update(Time_range time, bool time_to_pay_rent, const std::vector<Location>& locations){
+void World::update(Time_range time, bool rent_pay_time, const game::map::Map& map){
+
+    std::vector<Location> locations;
+    for( game::map::Building_idx i=0; i<map.building_count();  i++ ){
+        locations.push_back(
+            map.building(i).location
+        );
+    }
 
     for(  size_t peid = 0;  peid < peoples.count();  peid++){
         if( ! peoples.get_alive(peid) ) continue;
@@ -422,7 +438,7 @@ void World::update(Time_range time, bool time_to_pay_rent, const std::vector<Loc
         Residence_idx res_idx = peoples.home(peid);
 
         int64_t money_diff=0;
-        if(time_to_pay_rent) money_diff -= residences.rent(res_idx);
+        if(rent_pay_time) money_diff -= residences.rent(res_idx);
         if( jobs.is_working_now(job_idx, time) ){
             money_diff += jobs.salery4hour(job_idx);
         }
