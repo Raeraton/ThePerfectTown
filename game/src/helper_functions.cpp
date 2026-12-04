@@ -1,4 +1,4 @@
-#include <render/my/helper_functions.hpp>
+#include <render/helper_functions.hpp>
 
 constexpr int ERROR_BUFFER_SIZE = 4096;
 static char ERROR_BUFFER[ERROR_BUFFER_SIZE];

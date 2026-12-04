@@ -1,8 +1,8 @@
-#include "fixedpoint_num.hpp"
+#include <util/fixedpoint_num.hpp>
 #include <algorithm>
 #include <cstdlib>
 #include <iterator>
-#include <n_npc.hpp>
+#include <engine/n_npc.hpp>
 
 #include <fstream>
 #include <string>

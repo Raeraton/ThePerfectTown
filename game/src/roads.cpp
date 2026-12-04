@@ -1,6 +1,6 @@
 #include <render/objects/roads.hpp>
 
-#include <render/my/helper_functions.hpp>
+#include <render/helper_functions.hpp>
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>

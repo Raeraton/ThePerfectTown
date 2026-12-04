@@ -1,4 +1,4 @@
-#include <render/my/vertex_magic.hpp>
+#include <render/vertex_magic.hpp>
 
 
 namespace triangulation{

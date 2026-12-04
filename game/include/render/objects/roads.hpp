@@ -7,8 +7,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <background_traffic.hpp>
-#include <render/my/helper_functions.hpp>
+#include <engine/background_traffic.hpp>
+#include <render/helper_functions.hpp>
 
 
 namespace game::render::objects{

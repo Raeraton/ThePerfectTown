@@ -4,7 +4,7 @@
 #include <chrono>
 #include <iostream>
 
-#include <render/my/app.hpp>
+#include <render/app.hpp>
 
 
 int main()

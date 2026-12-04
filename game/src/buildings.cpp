@@ -1,8 +1,8 @@
 #include <render/objects/buildings.hpp>
 
 #include <algorithm>
-#include <render/my/helper_functions.hpp>
-#include <render/my/vertex_magic.hpp>
+#include <render/helper_functions.hpp>
+#include <render/vertex_magic.hpp>
 
 using namespace game::render::objects;
 

@@ -5,9 +5,9 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
-#include <render/my/app.hpp>
+#include <render/app.hpp>
 #include <render/objects/roads.hpp>
-#include <background_traffic.hpp>
+#include <engine/background_traffic.hpp>
 #include <render/objects/buildings.hpp>
 
 

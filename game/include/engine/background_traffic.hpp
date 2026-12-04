@@ -5,9 +5,9 @@
 #include <functional>
 #include <string>
 #include <vector>
-#include <n_npc.hpp>
+#include <engine/n_npc.hpp>
 #include <map>
-#include <location.hpp>
+#include <engine/location.hpp>
 
 namespace game::traffic::backgound{
 

@@ -8,10 +8,10 @@
 #include <cstdint>
 #include <string>
 
-#include <fixedpoint_num.hpp>
-#include <location.hpp>
+#include <util/fixedpoint_num.hpp>
+#include <engine/location.hpp>
 
-#include <map.hpp>
+#include <engine/map.hpp>
 
 namespace game::npc{
 
