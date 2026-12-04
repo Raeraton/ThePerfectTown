@@ -2,11 +2,11 @@
 
 #include <render/my/helper_functions.hpp>
 
-#include <render/glad/gl.h>
+#include <glad/gl.h>
 #include <GLFW/glfw3.h>
-#include <render/glm/glm.hpp>
-#include <render/glm/gtc/matrix_transform.hpp>
-#include <render/glm/gtc/type_ptr.hpp>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 using namespace game::render::objects;
 namespace bg = game::traffic::backgound;

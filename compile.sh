@@ -1,1 +1,1 @@
-g++ -g -fno-omit-frame-pointer -O3 game/glad/src/gl.c game/src/*.cpp -Igame/include -lglfw -lGL -ldl -o app
+g++ -g -fno-omit-frame-pointer -O3 game/3party/src/glad/src/gl.c game/src/*.cpp -Igame/include -Igame/3party/include -lglfw -lGL -ldl -o app

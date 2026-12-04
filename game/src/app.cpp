@@ -2,7 +2,7 @@
 #include <vector>
 #include <cmath>
 
-#include <render/glad/gl.h>
+#include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
 #include <render/my/app.hpp>

@@ -351,7 +351,7 @@ World::World(const game::map::Map& map){
         );
     }
 
-    int people_count = 20000;
+    int people_count = 1000;
 
     Namedb namedb{"first_names.txt", "last_names.txt"};
     

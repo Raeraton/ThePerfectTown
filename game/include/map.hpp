@@ -11,7 +11,7 @@
 #include <string_view>
 #include <stdexcept>
 #include <unordered_map>
-#include <render/glm/vec3.hpp>
+#include <glm/vec3.hpp>
 
 
 namespace game::map{
